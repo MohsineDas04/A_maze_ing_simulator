@@ -1,0 +1,5 @@
+{
+  "name": "A-Maze-ing Helper",
+  "description": "A visualization tool for the 42 project A-Maze-ing to simulate maze generation logic and wall bitmasking.",
+  "requestFramePermissions": []
+}
