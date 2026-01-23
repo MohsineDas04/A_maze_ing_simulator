@@ -21,6 +21,9 @@ const App: React.FC = () => {
   const [activeCell, setActiveCell] = useState<number | null>(0);
   const [hoveredCell, setHoveredCell] = useState<number | null>(null);
 
+  // History for Undo functionality
+  const [history, setHistory] = useState<{ grid: number[]; activeCell: number | null }[]>([]);
+
   // Initialize/Reset Grid
   const resetGrid = useCallback(() => {
     const totalCells = config.width * config.height;
@@ -32,12 +35,24 @@ const App: React.FC = () => {
     // This simple check prevents unnecessary re-renders but basic array creation is cheap
     setGrid(new Array(totalCells).fill(initialValue));
     setActiveCell(0); // Reset cursor to top-left
+    setHistory([]); // Clear history
   }, [config]);
 
   // Effect to handle config changes
   useEffect(() => {
     resetGrid();
   }, [config, resetGrid]);
+
+  // Handle Undo
+  const handleUndo = () => {
+    if (history.length === 0) return;
+    
+    const previousState = history[history.length - 1];
+    setGrid(previousState.grid);
+    setActiveCell(previousState.activeCell);
+    
+    setHistory(prev => prev.slice(0, -1));
+  };
 
   // Handle cell interaction (Carving logic)
   const handleCellClick = (index: number) => {
@@ -72,6 +87,9 @@ const App: React.FC = () => {
     else if (dx === -1) wallDir = Wall.WEST;
 
     if (wallDir) {
+      // Save current state to history before modifying
+      setHistory(prev => [...prev, { grid: [...grid], activeCell }]);
+
       const newGrid = [...grid];
       
       // Simulating algorithm:
@@ -91,6 +109,9 @@ const App: React.FC = () => {
 
   // Simple DFS Generator for demonstration
   const generateDFS = () => {
+    // Save state before generating whole maze
+    setHistory(prev => [...prev, { grid: [...grid], activeCell }]);
+
     const width = config.width;
     const height = config.height;
     const total = width * height;
@@ -182,6 +203,8 @@ const App: React.FC = () => {
             onReset={resetGrid} 
             onGenerate={generateDFS}
             onCarveExample={generateDFS}
+            onUndo={handleUndo}
+            canUndo={history.length > 0}
           />
 
           {/* Inspector */}

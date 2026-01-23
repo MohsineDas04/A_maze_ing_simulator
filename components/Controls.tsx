@@ -1,5 +1,5 @@
 import React from 'react';
-import { RefreshCw, Play, RotateCcw, Download } from 'lucide-react';
+import { Play, RotateCcw, Undo2 } from 'lucide-react';
 import { MazeConfig } from '../types';
 
 interface ControlsProps {
@@ -8,9 +8,19 @@ interface ControlsProps {
   onReset: () => void;
   onGenerate: () => void;
   onCarveExample: () => void;
+  onUndo: () => void;
+  canUndo: boolean;
 }
 
-const Controls: React.FC<ControlsProps> = ({ config, setConfig, onReset, onGenerate, onCarveExample }) => {
+const Controls: React.FC<ControlsProps> = ({ 
+  config, 
+  setConfig, 
+  onReset, 
+  onGenerate, 
+  onCarveExample,
+  onUndo,
+  canUndo
+}) => {
   return (
     <div className="bg-slate-800 text-white p-6 rounded-xl shadow-lg space-y-6">
       <h2 className="text-xl font-bold border-b border-slate-600 pb-2">Configuration</h2>
@@ -54,6 +64,19 @@ const Controls: React.FC<ControlsProps> = ({ config, setConfig, onReset, onGener
       </div>
 
       <div className="space-y-3 pt-4">
+        <button
+          onClick={onUndo}
+          disabled={!canUndo}
+          className={`w-full flex items-center justify-center space-x-2 py-2 px-4 rounded transition-colors ${
+            canUndo 
+              ? 'bg-orange-600 hover:bg-orange-500 text-white' 
+              : 'bg-slate-700 text-slate-500 cursor-not-allowed'
+          }`}
+        >
+          <Undo2 size={16} />
+          <span>Undo Last Step</span>
+        </button>
+
         <button
           onClick={onReset}
           className="w-full flex items-center justify-center space-x-2 bg-slate-700 hover:bg-slate-600 py-2 px-4 rounded transition-colors"
